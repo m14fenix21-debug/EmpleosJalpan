@@ -135,6 +135,17 @@ drop policy if exists "admin gestiona colocaciones" on public.colocaciones;
 create policy "admin gestiona colocaciones" on public.colocaciones
   for all to authenticated using (public.es_admin()) with check (public.es_admin());
 
+-- ───────────── Permisos de tabla ─────────────
+-- Algunos proyectos de Supabase no exponen las tablas nuevas automáticamente.
+-- Estos permisos son el mínimo necesario; las políticas RLS de arriba siguen
+-- decidiendo qué filas puede tocar cada quien.
+grant usage on schema public to anon, authenticated;
+-- Público: solo puede INSERTAR solicitudes y registros (no leer, editar ni borrar).
+grant insert on public.solicitudes, public.candidatos to anon;
+-- Usuarios con sesión: acceso completo, pero RLS lo limita a quienes están en "admins".
+grant select, insert, update, delete on public.solicitudes, public.candidatos, public.colocaciones to authenticated;
+grant select on public.admins to authenticated;
+
 -- ───────────── Primer administrador ─────────────
 -- 1. Crea tu usuario en Authentication > Users > Add user (correo y contraseña).
 -- 2. Ejecuta, cambiando el correo:
