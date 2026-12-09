@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Providers from '@/components/Providers';
+import Pwa from '@/components/Pwa';
 import './globals.css';
 
 const title = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-title', display: 'swap' });
@@ -11,7 +12,16 @@ const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap
 export const metadata: Metadata = {
   title: { default: 'Empleos Jalpan · Personal Listo de Temporada', template: '%s · Empleos Jalpan' },
   description: 'Personal de la región, capacitado antes de la temporada alta en Jalpan de Serra. Pagas solo si la persona cumple su primera semana.',
-  icons: { icon: '/favicon.svg' },
+  applicationName: 'Empleos Jalpan',
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' }
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }]
+  },
+  appleWebApp: { capable: true, title: 'Empleos Jalpan', statusBarStyle: 'black-translucent' },
+  formatDetection: { telephone: false },
   openGraph: {
     title: 'Empleos Jalpan · Personal Listo de Temporada',
     description: 'Personal capacitado para la temporada alta en Jalpan de Serra. Pagas solo si funciona.',
@@ -41,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Nav />
           <main className="flex-1">{children}</main>
           <Footer />
+          <Pwa />
         </Providers>
       </body>
     </html>

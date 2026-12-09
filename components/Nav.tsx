@@ -15,11 +15,21 @@ const LINKS = [
   ['/#preguntas', 'Preguntas']
 ] as const;
 
+/** Logo: una "j" de Jalpan cuyo punto es un sol coral (la temporada). */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={clsx('relative grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-600 to-navy', className)}>
-      <span className="size-3 rounded-full bg-coral-500 shadow-[0_0_0_4px_rgba(232,96,60,.25)]" />
-    </span>
+    <svg viewBox="0 0 512 512" className={clsx('size-8 shrink-0', className)} aria-hidden="true">
+      <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3B66BD" />
+          <stop offset="1" stopColor="#0A1228" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="116" fill="url(#logo-bg)" />
+      <circle cx="290" cy="138" r="74" fill="#E8603C" opacity=".22" />
+      <circle cx="290" cy="138" r="46" fill="#E8603C" />
+      <path d="M290 240 V340 Q290 412 218 412 Q178 412 154 388" fill="none" stroke="#fff" strokeWidth="64" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
