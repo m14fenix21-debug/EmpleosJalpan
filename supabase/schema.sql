@@ -97,6 +97,28 @@ as $$
   )
 $$;
 
+-- Vacantes abiertas para la página pública: sin nombre, contacto, teléfono ni notas del negocio.
+create or replace function public.vacantes_publicas()
+returns table (
+  id bigint,
+  publicada timestamptz,
+  puesto text,
+  temporada text,
+  personas int,
+  giro text,
+  horario text,
+  fecha_inicio date
+)
+language sql stable security definer set search_path = public
+as $$
+  select s.id, s.created_at, s.puesto, s.temporada, s.personas, s.giro, s.horario, s.fecha_inicio
+  from public.solicitudes s
+  where s.estado in ('nueva', 'en_proceso')
+  order by s.created_at desc
+  limit 50
+$$;
+
+grant execute on function public.vacantes_publicas() to anon, authenticated;
 grant execute on function public.fichas_publicas(text) to anon, authenticated;
 grant execute on function public.resumen_publico() to anon, authenticated;
 grant execute on function public.es_admin() to anon, authenticated;

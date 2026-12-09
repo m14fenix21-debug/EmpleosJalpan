@@ -62,6 +62,17 @@ export interface Ficha {
   referencias: number;
 }
 
+export interface Vacante {
+  id: number;
+  publicada: string;
+  puesto: string;
+  temporada: string;
+  personas: number;
+  giro: string | null;
+  horario: string | null;
+  fecha_inicio: string | null;
+}
+
 export interface Resumen {
   candidatos: number;
   listos: number;

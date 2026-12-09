@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 import { Bar, Counter, Reveal, Stagger, StaggerItem, ease } from '@/components/motion';
 
-function Encabezado({ eyebrow, titulo, lead, centro, oscuro }: { eyebrow: string; titulo: ReactNode; lead?: string; centro?: boolean; oscuro?: boolean }) {
+export function Encabezado({ eyebrow, titulo, lead, centro, oscuro }: { eyebrow: string; titulo: ReactNode; lead?: string; centro?: boolean; oscuro?: boolean }) {
   return (
     <Reveal className={clsx(centro && 'mx-auto text-center', 'max-w-3xl')}>
       <span className={clsx('eyebrow', oscuro && 'border-white/15 bg-white/5 text-coral-300')}>{eyebrow}</span>
@@ -111,7 +111,7 @@ const PASOS = [
   [HandCoins, 'Pagas si funciona', 'Al cumplirse la primera semana. Si la persona falla, recibes un reemplazo.']
 ] as const;
 
-export function ComoFunciona() {
+export function ComoFunciona({ enlace = true }: { enlace?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] });
   const progreso = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -146,6 +146,13 @@ export function ComoFunciona() {
             ))}
           </Stagger>
         </div>
+        {enlace && (
+          <Reveal className="mt-16 text-center">
+            <Link href="/como-funciona" className="btn group border border-white/20 bg-white/10 text-white backdrop-blur hover:bg-white/20">
+              Ver el proceso a detalle <ArrowRight size={17} className="transition group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
+        )}
       </div>
     </section>
   );
@@ -335,22 +342,11 @@ export function Proyecto() {
 }
 
 /* ───────────── Preguntas frecuentes ───────────── */
-const FAQ = [
-  ['¿Quién contrata a la persona?', 'El negocio, directamente. Nosotros reclutamos, capacitamos y preseleccionamos; la relación laboral y sus obligaciones son entre el negocio y la persona.'],
-  ['¿Cuánto cuesta y cuándo se paga?', 'Una cuota por persona colocada, en un rango preliminar de 3 a 5 días de salario mínimo. Se paga solo cuando la persona cumple su primera semana. No hay anticipo.'],
-  ['¿Qué pasa si la persona no se presenta o renuncia?', 'Te enviamos un reemplazo sin costo adicional dentro de la misma temporada.'],
-  ['¿Le cuesta algo a quien busca trabajo?', 'No. El registro, el curso y la vinculación son gratuitos para las personas candidatas.'],
-  ['¿Qué datos ven los negocios?', 'Antes de elegir, solo una ficha anónima: puesto, disponibilidad, experiencia y referencias verificadas. Nombre y teléfono se comparten únicamente con la autorización de la persona.']
-];
-
-export function Preguntas() {
+export function Acordeon({ items }: { items: readonly (readonly [string, string])[] }) {
   const [abierta, setAbierta] = useState<number | null>(0);
   return (
-    <section id="preguntas" className="section">
-      <div className="container-x grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
-        <Encabezado eyebrow="Preguntas" titulo="Lo que más nos preguntan" lead="¿Tienes otra duda? Escríbenos por WhatsApp después de enviar tu solicitud o registro." />
-        <Reveal className="divide-y divide-border border-y border-border">
-          {FAQ.map(([q, a], i) => {
+        <div className="divide-y divide-border border-y border-border">
+          {items.map(([q, a], i) => {
             const on = abierta === i;
             return (
               <div key={q}>
@@ -371,7 +367,24 @@ export function Preguntas() {
               </div>
             );
           })}
-        </Reveal>
+        </div>
+  );
+}
+
+/** Sección de preguntas con encabezado a la izquierda y acordeón a la derecha. */
+export function Preguntas({ items, titulo = 'Lo que más nos preguntan', lead, verTodas = true }: { items: readonly (readonly [string, string])[]; titulo?: string; lead?: string; verTodas?: boolean }) {
+  return (
+    <section id="preguntas" className="section">
+      <div className="container-x grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+        <div>
+          <Encabezado eyebrow="Preguntas" titulo={titulo} lead={lead ?? '¿Tienes otra duda? Escríbenos por WhatsApp y te respondemos el mismo día.'} />
+          {verTodas && (
+            <Reveal delay={0.1} className="mt-8">
+              <Link href="/preguntas" className="btn btn-ghost group">Ver todas las preguntas <ArrowRight size={16} className="transition group-hover:translate-x-1" /></Link>
+            </Reveal>
+          )}
+        </div>
+        <Reveal><Acordeon items={items} /></Reveal>
       </div>
     </section>
   );
@@ -406,7 +419,13 @@ export function Equipo() {
 }
 
 /* ───────────── Llamado final ───────────── */
-export function LlamadoFinal() {
+type Boton = { href: string; texto: string };
+export function LlamadoFinal({
+  titulo = 'La próxima temporada, con el equipo completo',
+  texto = 'Envía tu solicitud hoy y recibe fichas de candidatos capacitados antes de Semana Santa 2027.',
+  principal = { href: '/solicitar', texto: 'Solicitar personal' },
+  secundario = { href: '/registro', texto: 'Busco trabajo' }
+}: { titulo?: string; texto?: string; principal?: Boton; secundario?: Boton }) {
   return (
     <section className="section">
       <div className="container-x">
@@ -416,11 +435,11 @@ export function LlamadoFinal() {
             <div className="animate-aurora pointer-events-none absolute -right-20 -bottom-20 size-80 rounded-full bg-coral-500/40 blur-3xl" />
             <div className="relative mx-auto max-w-2xl">
               <Users size={40} className="mx-auto text-coral-300" />
-              <h2 className="mt-5 text-3xl font-bold sm:text-5xl">La próxima temporada, con el equipo completo</h2>
-              <p className="mt-4 text-lg text-brand-100">Envía tu solicitud hoy y recibe fichas de candidatos capacitados antes de Semana Santa 2027.</p>
+              <h2 className="mt-5 text-3xl font-bold sm:text-5xl">{titulo}</h2>
+              <p className="mt-4 text-lg text-brand-100">{texto}</p>
               <div className="mt-9 flex flex-wrap justify-center gap-3">
-                <Link href="/solicitar" className="btn btn-light group">Solicitar personal <ArrowRight size={17} className="transition group-hover:translate-x-1" /></Link>
-                <Link href="/registro" className="btn border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20">Busco trabajo</Link>
+                <Link href={principal.href} className="btn btn-light group">{principal.texto} <ArrowRight size={17} className="transition group-hover:translate-x-1" /></Link>
+                <Link href={secundario.href} className="btn border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20">{secundario.texto}</Link>
               </div>
             </div>
           </div>

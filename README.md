@@ -8,9 +8,16 @@ Plataforma para vincular a personas de la región, capacitadas antes de la tempo
 
 | Ruta | Para quién | Qué hace |
 |---|---|---|
-| `/` | Todos | Portada: problema, cómo funciona, competencia, cronograma, preguntas frecuentes y cifras en vivo |
-| `/solicitar` | Negocios | Calculadora de costo, fichas anónimas de candidatos y envío de solicitud |
+| `/` | Todos | Portada: propuesta, accesos a cada sección, vacantes recientes y cifras en vivo |
+| `/negocios` | Negocios | Beneficios, calculadora de costo, garantía, diagnóstico y preguntas |
+| `/solicitar` | Negocios | Solicitud en 3 pasos con fichas anónimas de candidatos |
+| `/candidatos` | Personas candidatas | Beneficios, puestos, el curso y preguntas |
 | `/registro` | Personas candidatas | Registro con puestos, disponibilidad y experiencia |
+| `/vacantes` | Personas candidatas | Solicitudes abiertas, sin datos del negocio (función `vacantes_publicas`) |
+| `/como-funciona` | Todos | Proceso a detalle para negocios y candidatos, comparativa |
+| `/nosotros` | Todos | Misión, diagnóstico, cronograma del proyecto y equipo |
+| `/preguntas` | Todos | Preguntas frecuentes por público |
+| `/contacto` | Todos | WhatsApp, correo y formulario que abre WhatsApp o correo |
 | `/admin` | Equipo | Inicio de sesión; gestión de solicitudes, candidatos y colocaciones; exportar CSV |
 | `/privacidad` | Todos | Borrador de aviso de privacidad |
 

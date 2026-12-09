@@ -3,7 +3,7 @@
 import { ArrowRight, Check, GraduationCap, HeartHandshake, Loader2, Lock, PhoneCall, Store, UserPlus } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Acepto, Aviso, Campo, Chips, enfocarError, type Mensaje } from '@/components/Campo';
 import { Stagger, StaggerItem, ease } from '@/components/motion';
 import PageHeader from '@/components/PageHeader';
@@ -33,6 +33,17 @@ export default function RegistroForm() {
   const [enviando, setEnviando] = useState(false);
   const [listo, setListo] = useState<string | null>(null);
   const set = <K extends keyof typeof inicial>(k: K, v: (typeof inicial)[K]) => setF(prev => ({ ...prev, [k]: v }));
+
+  // Al llegar desde una vacante (?puesto=…&temporada=…), preseleccionar esas opciones.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const p = q.get('puesto'), t = q.get('temporada');
+    setF(prev => ({
+      ...prev,
+      puestos: p && PUESTOS.includes(p) ? [p] : prev.puestos,
+      disponibilidad: t && TEMPORADAS.includes(t) ? [t] : prev.disponibilidad
+    }));
+  }, []);
 
   // Progreso del formulario (campos obligatorios completados)
   const progreso = [f.nombre.trim().length >= 2, telValido(f.telefono), f.puestos.length > 0, f.disponibilidad.length > 0, f.acepta].filter(Boolean).length / 5;
@@ -68,7 +79,7 @@ export default function RegistroForm() {
 
   return (
     <>
-      <PageHeader tono="coral" eyebrow="Para personas de la región" titulo={<>Trabajo de temporada, <span className="text-gradient">cerca de casa</span></>}
+      <PageHeader tono="coral" ruta={[['/candidatos', 'Candidatos'], ['/registro', 'Registro']]} eyebrow="Para personas de la región" titulo={<>Trabajo de temporada, <span className="text-gradient">cerca de casa</span></>}
         lead="Regístrate, toma un curso corto de atención al cliente y te recomendamos con negocios de Jalpan en las fechas de más trabajo.">
         <Stagger className="mt-10 grid max-w-3xl gap-3 sm:grid-cols-3">
           {BENEFICIOS.map(([Icono, h, p]) => (

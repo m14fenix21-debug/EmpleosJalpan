@@ -2,7 +2,7 @@
 // - Páginas: red primero; si no hay conexión, la última copia guardada o /offline.
 // - Archivos estáticos de Next (/_next/static), iconos y fuentes: caché primero (son inmutables).
 // - Nunca intercepta peticiones a otros dominios (p. ej. Supabase): los datos siempre van a la red.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGINAS = `ej-paginas-${VERSION}`;
 const ESTATICOS = `ej-estaticos-${VERSION}`;
 const PRECACHE = ['/offline', '/', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];

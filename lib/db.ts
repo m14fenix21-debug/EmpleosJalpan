@@ -2,7 +2,7 @@
 // están configuradas; si no, un modo demostración que guarda en localStorage.
 // La seguridad real la imponen las políticas RLS de supabase/schema.sql.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { MUESTRA, type Candidato, type Colocacion, type Ficha, type Resumen, type Solicitud } from './catalogos';
+import { MUESTRA, type Candidato, type Colocacion, type Ficha, type Resumen, type Solicitud, type Vacante } from './catalogos';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -62,6 +62,18 @@ export const db = {
     }
     if (reales.length) return { lista: reales, muestra: false };
     return { lista: MUESTRA.filter(m => m.puesto === puesto), muestra: true };
+  },
+
+  // Vacantes abiertas, sin datos que identifiquen al negocio. null = no disponible.
+  async vacantes(): Promise<Vacante[] | null> {
+    if (sb) {
+      const { data, error } = await sb.rpc('vacantes_publicas');
+      return error ? null : ((data || []) as Vacante[]);
+    }
+    return local.get('solicitudes')
+      .filter(s => s.estado === 'nueva' || s.estado === 'en_proceso')
+      .sort((a, b) => b.id - a.id)
+      .map(s => ({ id: s.id, publicada: s.created_at, puesto: s.puesto, temporada: s.temporada, personas: s.personas, giro: s.giro, horario: s.horario, fecha_inicio: s.fecha_inicio }));
   },
 
   async resumen(): Promise<Resumen | null> {

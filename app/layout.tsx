@@ -4,12 +4,14 @@ import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import Providers from '@/components/Providers';
 import Pwa from '@/components/Pwa';
+import { SITIO } from '@/lib/sitio';
 import './globals.css';
 
 const title = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-title', display: 'swap' });
 const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITIO.url),
   title: { default: 'Empleos Jalpan · Personal Listo de Temporada', template: '%s · Empleos Jalpan' },
   description: 'Personal de la región, capacitado antes de la temporada alta en Jalpan de Serra. Pagas solo si la persona cumple su primera semana.',
   applicationName: 'Empleos Jalpan',

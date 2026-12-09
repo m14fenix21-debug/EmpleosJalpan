@@ -8,12 +8,10 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { modo } from '@/lib/db';
 
-const LINKS = [
-  ['/', 'Inicio'],
-  ['/solicitar', 'Solicitar personal'],
-  ['/registro', 'Busco trabajo'],
-  ['/#preguntas', 'Preguntas']
-] as const;
+import { MENU, MENU_EXTRA } from '@/lib/sitio';
+
+const LINKS = MENU;
+const LINKS_MOVIL = [['/', 'Inicio'], ...MENU, ...MENU_EXTRA] as const;
 
 /** Logo: una "j" de Jalpan cuyo punto es un sol coral (la temporada). */
 export function Logo({ className }: { className?: string }) {
@@ -62,7 +60,9 @@ export default function Nav() {
   useMotionValueEvent(scrollY, 'change', y => setCompacto(y > 24));
   useEffect(() => { setAbierto(false); }, [path]);
 
-  const activo = (href: string) => (href === '/' ? path === '/' : href.startsWith('/#') ? false : path.startsWith(href));
+  // Las páginas de acción cuentan como parte de su sección (Solicitar → Negocios, Registro → Candidatos).
+  const seccion = path.startsWith('/solicitar') ? '/negocios' : path.startsWith('/registro') ? '/candidatos' : path;
+  const activo = (href: string) => (href === '/' ? path === '/' : seccion.startsWith(href));
 
   return (
     <>
@@ -86,7 +86,7 @@ export default function Nav() {
             <span>Empleos <span className="text-coral-500">Jalpan</span></span>
           </Link>
 
-          <div className="ml-auto hidden items-center gap-1 md:flex">
+          <div className="ml-auto hidden items-center gap-0.5 lg:flex">
             {LINKS.map(([href, texto]) => (
               <Link key={href} href={href} aria-current={activo(href) ? 'page' : undefined}
                 className={clsx('relative rounded-lg px-3 py-2 text-sm font-medium transition-colors', activo(href) ? 'text-fg' : 'text-muted hover:text-fg')}>
@@ -96,10 +96,10 @@ export default function Nav() {
             ))}
           </div>
 
-          <div className="ml-auto flex items-center gap-2 md:ml-2">
+          <div className="ml-auto flex items-center gap-2 lg:ml-2">
             <TemaToggle />
-            <Link href="/solicitar" className="btn btn-primary btn-sm hidden sm:inline-flex">Solicitar</Link>
-            <button type="button" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-border bg-card/60 md:hidden"
+            <Link href="/solicitar" className="btn btn-primary btn-sm hidden sm:inline-flex">Solicitar personal</Link>
+            <button type="button" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-border bg-card/60 lg:hidden"
               aria-expanded={abierto} aria-controls="menu-movil" aria-label="Menú" onClick={() => setAbierto(a => !a)}>
               {abierto ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -109,14 +109,18 @@ export default function Nav() {
         <AnimatePresence>
           {abierto && (
             <motion.div id="menu-movil" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.2 }} className="card mx-auto mt-2 max-w-6xl p-2 md:hidden">
-              {LINKS.map(([href, texto], i) => (
-                <motion.div key={href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                  <Link href={href} className={clsx('block rounded-lg px-4 py-3 font-medium', activo(href) ? 'bg-bg-soft' : 'hover:bg-bg-soft')} onClick={() => setAbierto(false)}>
+              transition={{ duration: 0.2 }} className="card mx-auto mt-2 max-h-[calc(100dvh-110px)] max-w-6xl overflow-y-auto p-2 lg:hidden">
+              {LINKS_MOVIL.map(([href, texto], i) => (
+                <motion.div key={href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}>
+                  <Link href={href} aria-current={activo(href) ? 'page' : undefined} className={clsx('block rounded-lg px-4 py-3 font-medium', activo(href) ? 'bg-bg-soft text-fg' : 'text-muted hover:bg-bg-soft hover:text-fg')} onClick={() => setAbierto(false)}>
                     {texto}
                   </Link>
                 </motion.div>
               ))}
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border p-2 pt-3">
+                <Link href="/solicitar" className="btn btn-primary btn-sm" onClick={() => setAbierto(false)}>Solicitar personal</Link>
+                <Link href="/registro" className="btn btn-coral btn-sm" onClick={() => setAbierto(false)}>Busco trabajo</Link>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

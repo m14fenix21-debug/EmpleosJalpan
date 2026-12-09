@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Reveal } from '@/components/motion';
 import PageHeader from '@/components/PageHeader';
+import { SITIO } from '@/lib/sitio';
 
 export const metadata: Metadata = { title: 'Aviso de privacidad' };
 
@@ -20,14 +21,14 @@ const SECCIONES: [string, React.ReactNode][] = [
     <li>Generar estadísticas agregadas para la evaluación del proyecto.</li>
   </ul>],
   ['Con quién los compartimos', <p key="c">Tu nombre y teléfono solo se comparten con el negocio que elige tu ficha, y únicamente después de confirmarlo contigo. Los datos se almacenan en Supabase (proveedor de base de datos) con acceso restringido al equipo.</p>],
-  ['Tus derechos (ARCO)', <p key="a">Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos, o retirar tu consentimiento, escribiendo al WhatsApp o correo del proyecto. Responderemos en un plazo máximo de 20 días hábiles.</p>],
+  ['Tus derechos (ARCO)', <p key="a">Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos, o retirar tu consentimiento, escribiendo por WhatsApp al <b>{SITIO.whatsappVisible}</b> o al correo <b>{SITIO.correo}</b>. Responderemos en un plazo máximo de 20 días hábiles.</p>],
   ['Cambios', <p key="m">Cualquier cambio a este aviso se publicará en esta página. Última actualización: diciembre de 2026.</p>]
 ];
 
 export default function Privacidad() {
   return (
     <>
-      <PageHeader eyebrow="Borrador para el piloto" titulo="Aviso de privacidad"
+      <PageHeader ruta={[['/privacidad', 'Aviso de privacidad']]} eyebrow="Borrador para el piloto" titulo="Aviso de privacidad"
         lead="Borrador académico basado en la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Debe revisarse con asesoría legal antes de operar comercialmente." />
       <section className="container-x max-w-4xl pb-24">
         <div className="space-y-4">
