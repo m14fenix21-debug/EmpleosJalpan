@@ -5,8 +5,8 @@ export const metadata: Metadata = { title: 'Administración', robots: { index: f
 
 export default function Admin() {
   return (
-    <section className="band">
-      <div className="wrap"><Panel /></div>
+    <section className="container-x pt-32 pb-24">
+      <Panel />
     </section>
   );
 }

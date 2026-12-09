@@ -1,8 +1,11 @@
 'use client';
 
+import clsx from 'clsx';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { modo } from '@/lib/db';
 
 const LINKS = [
@@ -12,36 +15,102 @@ const LINKS = [
   ['/#preguntas', 'Preguntas']
 ] as const;
 
+export function Logo({ className }: { className?: string }) {
+  return (
+    <span className={clsx('relative grid size-8 place-items-center rounded-lg bg-gradient-to-br from-brand-600 to-navy', className)}>
+      <span className="size-3 rounded-full bg-coral-500 shadow-[0_0_0_4px_rgba(232,96,60,.25)]" />
+    </span>
+  );
+}
+
+function TemaToggle() {
+  const [oscuro, setOscuro] = useState<boolean | null>(null);
+  useEffect(() => { setOscuro(document.documentElement.dataset.theme === 'dark'); }, []);
+  const cambiar = () => {
+    const nuevo = oscuro ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nuevo;
+    localStorage.setItem('ej_tema', nuevo);
+    setOscuro(!oscuro);
+  };
+  return (
+    <button type="button" onClick={cambiar} aria-label={oscuro ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+      className="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-lg border border-border bg-card/60 text-fg transition hover:border-brand-400">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={oscuro ? 'luna' : 'sol'} initial={{ y: -18, opacity: 0, rotate: -90 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ y: 18, opacity: 0, rotate: 90 }} transition={{ duration: 0.25 }}>
+          {oscuro ? <Moon size={16} /> : <Sun size={16} />}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
 export default function Nav() {
   const path = usePathname();
   const [abierto, setAbierto] = useState(false);
+  const [compacto, setCompacto] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, 'change', y => setCompacto(y > 24));
+  useEffect(() => { setAbierto(false); }, [path]);
 
-  const cambiarTema = () => {
-    const root = document.documentElement;
-    const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
-    const actual = root.dataset.theme || (oscuro ? 'dark' : 'light');
-    const nuevo = actual === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = nuevo;
-    localStorage.setItem('ej_tema', nuevo);
-  };
+  const activo = (href: string) => (href === '/' ? path === '/' : href.startsWith('/#') ? false : path.startsWith(href));
 
   return (
     <>
-      <nav className="top">
-        <div className="wrap">
-          <Link className="brand" href="/"><span className="dot" />Empleos Jalpan</Link>
-          <button className="menu" type="button" aria-expanded={abierto} aria-controls="links" onClick={() => setAbierto(a => !a)}>Menú</button>
-          <div className={'links' + (abierto ? ' open' : '')} id="links">
-            {LINKS.map(([href, texto]) => (
-              <Link key={href} href={href} aria-current={href === path ? 'page' : undefined} onClick={() => setAbierto(false)}>{texto}</Link>
-            ))}
-            <button className="theme" type="button" aria-label="Cambiar tema claro u oscuro" title="Tema" onClick={cambiarTema}>◐</button>
-          </div>
-        </div>
-      </nav>
       {modo === 'demo' && (
-        <div className="demo-bar">Modo demostración: la base de datos aún no está conectada, los datos se guardan solo en este navegador.</div>
+        <div className="relative z-50 bg-coral-500 px-4 py-1.5 text-center text-xs font-medium text-white">
+          Modo demostración: la base de datos aún no está conectada; los datos se guardan solo en este navegador.
+        </div>
       )}
+      <header className="sticky top-0 z-40 -mb-[76px] px-3 pt-3 sm:px-5">
+        <motion.nav
+          initial={{ y: -30, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className={clsx(
+            'mx-auto flex max-w-6xl items-center gap-3 rounded-2xl border px-3 transition-all duration-300 sm:px-4',
+            compacto ? 'h-14 border-border bg-card/75 shadow-lg shadow-black/5 backdrop-blur-xl' : 'h-16 border-transparent bg-card/40 backdrop-blur-md'
+          )}
+        >
+          <Link href="/" className="flex items-center gap-2.5 font-display text-[17px] font-bold">
+            <Logo />
+            <span>Empleos <span className="text-coral-500">Jalpan</span></span>
+          </Link>
+
+          <div className="ml-auto hidden items-center gap-1 md:flex">
+            {LINKS.map(([href, texto]) => (
+              <Link key={href} href={href} aria-current={activo(href) ? 'page' : undefined}
+                className={clsx('relative rounded-lg px-3 py-2 text-sm font-medium transition-colors', activo(href) ? 'text-fg' : 'text-muted hover:text-fg')}>
+                {activo(href) && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-10 rounded-lg bg-bg-soft" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+                {texto}
+              </Link>
+            ))}
+          </div>
+
+          <div className="ml-auto flex items-center gap-2 md:ml-2">
+            <TemaToggle />
+            <Link href="/solicitar" className="btn btn-primary btn-sm hidden sm:inline-flex">Solicitar</Link>
+            <button type="button" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-border bg-card/60 md:hidden"
+              aria-expanded={abierto} aria-controls="menu-movil" aria-label="Menú" onClick={() => setAbierto(a => !a)}>
+              {abierto ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </motion.nav>
+
+        <AnimatePresence>
+          {abierto && (
+            <motion.div id="menu-movil" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.2 }} className="card mx-auto mt-2 max-w-6xl p-2 md:hidden">
+              {LINKS.map(([href, texto], i) => (
+                <motion.div key={href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
+                  <Link href={href} className={clsx('block rounded-lg px-4 py-3 font-medium', activo(href) ? 'bg-bg-soft' : 'hover:bg-bg-soft')} onClick={() => setAbierto(false)}>
+                    {texto}
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
     </>
   );
 }

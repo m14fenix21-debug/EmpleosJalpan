@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import PageHeader from '@/components/PageHeader';
 import SolicitarForm from './SolicitarForm';
 
 export const metadata: Metadata = {
@@ -8,13 +9,12 @@ export const metadata: Metadata = {
 
 export default function Solicitar() {
   return (
-    <section className="band tint">
-      <div className="wrap">
-        <p className="eyebrow">Para negocios</p>
-        <h1>Solicitar personal de temporada</h1>
-        <p className="lead">Describe lo que necesitas, revisa las fichas anónimas disponibles y envía tu solicitud. Te contactamos por WhatsApp para coordinar entrevistas.</p>
+    <>
+      <PageHeader eyebrow="Para negocios" titulo={<>Solicita personal <span className="text-gradient">listo para la temporada</span></>}
+        lead="Describe lo que necesitas, revisa las fichas anónimas disponibles y envía tu solicitud. Te contactamos por WhatsApp para coordinar entrevistas." />
+      <section className="container-x pb-24">
         <SolicitarForm />
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

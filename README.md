@@ -2,7 +2,7 @@
 
 Plataforma para vincular a personas de la región, capacitadas antes de la temporada alta, con negocios de Jalpan de Serra (Querétaro). Proyecto integrador de Desarrollo de Nuevos Productos, UTSJR.
 
-**Stack:** Next.js (App Router, TypeScript) · Supabase (Postgres + Auth) · Vercel.
+**Stack:** Next.js 16 (App Router, TypeScript) · Tailwind CSS v4 · Motion (animaciones) · Lucide (iconos) · Supabase (Postgres + Auth) · Vercel.
 
 ## Páginas
 
